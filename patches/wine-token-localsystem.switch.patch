@@ -28,12 +28,12 @@ unset the token is as in upstream Wine.
  struct token *token_create_admin( unsigned primary, int impersonation_level, int elevation, unsigned int session_id )
  {
      struct token *token = NULL;
-@@ -793,8 +807,10 @@ struct token *token_create_admin( unsigned primary, int impersonation_level, int
+@@ -791,8 +805,10 @@ struct token *token_create_admin( unsigned primary, int impersonation_level, int
          { &local_system_sid, SE_GROUP_ENABLED|SE_GROUP_ENABLED_BY_DEFAULT|SE_GROUP_MANDATORY },
      };
  
 +    /* the LocalSystem group is last, so leaving it out is a shorter count */
-     token = create_token( primary, session_id, user_sid, &domain_users_sid, &domain_users_sid,
+     token = create_token( primary, session_id, user_sid, user_sid, &domain_users_sid,
 -                          admin_groups, ARRAY_SIZE( admin_groups ), admin_privs, ARRAY_SIZE( admin_privs ),
 +                          admin_groups, ARRAY_SIZE( admin_groups ) - (localsystem_group_enabled() ? 0 : 1),
 +                          admin_privs, ARRAY_SIZE( admin_privs ),
