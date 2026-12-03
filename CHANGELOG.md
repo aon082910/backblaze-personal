@@ -47,6 +47,10 @@ the additions below. The `:beta` tag is mutable, so each published build has a s
 
 ### Added
 
+- `wine-heap-lfh-reuse.patch` and its switch, `WINE_HEAP_LFH_REUSE` (Fix): Wine's heap now reuses
+  block groups as soon as a block in them is freed, sizes small blocks as Windows does and returns
+  large free regions to the system. On a 15.4-million-file backup `bztransmit` went from 27 GB to
+  6.5 GB. Also corrects `HeapSize` after an in-place shrink.
 - A switch for each of this project's Wine patches, with a Wine patches panel on the
   Settings tab. With a switch off, Wine behaves as WineHQ's Wine. Each patch is labelled
   Fix, Performance or Experimental, and the panel enforces the two dependencies: the
@@ -190,6 +194,12 @@ the additions below. The `:beta` tag is mutable, so each published build has a s
 
 ### Fixed
 
+- The part bars in the compact multi-part view stay within their row. Each part had a cell of
+  at least 2px, so a 6,835-part file drew a bar several screens wide and pushed the page
+  sideways. When a file has more parts than the bar has room for, each cell now stands for a
+  run of consecutive parts: empty until the run has started, yellow while a thread carries a
+  part in it (or, on a file row, while the count is inside it), and green once every part in
+  it has finished. The tooltip names the parts a cell covers.
 - The service watch died the first time it had something to say. The build of 28 September
   that put its events on the recovery log wrapped its logging function in a function of the
   same name, which called itself until bash crashed, so a bzserv that stopped after that build
@@ -318,6 +328,13 @@ the additions below. The `:beta` tag is mutable, so each published build has a s
 
 ### Changed
 
+- The beta moves from Wine 11.19 to 11.22. Six of the seven patches apply unchanged. The
+  service token patch and its switch were regenerated, because 11.22 passes a token's owner
+  and primary group to `create_token()` directly instead of as an index into its groups;
+  the LocalSystem group is still appended last and left out with the switch off.
+  `:latest-patched` stays on 11.19 with the patch set as it was (`patches/promoted` now names
+  that commit) until the beta is promoted. The Wine builder stages are on the Ubuntu 24.04
+  and 26.04 images of 12 November.
 - The beta overlay is merged into the shared image, so the next stable release carries
   it: the web interface (Monitor, Status, Tools, API and Settings tabs) and the HTTP API,
   bb-doctor's drive, settings, pass, skipped-file and run-as-the-container-user checks,
