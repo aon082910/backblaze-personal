@@ -87,7 +87,14 @@ jobs:
 
   build:
     needs: tests
-    runs-on: ubuntu-latest
+    # Pinned to the 24.04 runner, not ubuntu-latest. The 26.04 runner image ships
+    # Docker 29.4.2, whose default seccomp profile blocks 32-bit socket calls
+    # (moby/moby#52506, fixed in 29.4.3). WineHQ's noble build (Dockerfile.ubuntu24)
+    # is old-style WoW64, so wineboot runs a 32-bit process and first boot dies
+    # with "wine: socket : Function not implemented". Users on any other Docker
+    # version are not affected. Move back to ubuntu-latest once its Docker is
+    # 29.4.3 or later.
+    runs-on: ubuntu-24.04
     env:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     strategy:
