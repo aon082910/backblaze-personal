@@ -81,6 +81,9 @@ jobs:
       # and the update checks with their once-only announcements.
       - name: Test the container settings and update checks
         run: python3 tests/test-container.py
+      # The upstream watch: one issue per finding, older issues of an item closed.
+      - name: Test the upstream watch's issue filing
+        run: python3 tests/test-upstream-watch.py
 
   build:
     needs: tests

@@ -17,6 +17,9 @@ project, Wine, and Backblaze's client. The repository watches all of them and te
 | `[update] Upstream abc1234` | iamfoz's repository has commits this fork lacks | `git fetch upstream && git merge upstream/main`, check, push, Release. The issue says whether a trial merge is clean. |
 
 Close an issue when you have dealt with it. Closing is the memory: a closed issue stops the same finding being filed again.
+When a newer version of the same item turns up (Wine 11.23 after 11.22, a new upstream head), the watch closes the older open
+issue with a "Superseded by" comment, so only the newest is left open. Dockerfiles that share a base (`Dockerfile.ubuntu26` and
+`Dockerfile.beta`) get one issue between them.
 
 Inside each running container a second check (`bbupdate.py`) tells users when a newer *image* is on Docker Hub; that needs
 nothing from you except pushing images.
@@ -72,6 +75,7 @@ reads).
 sh tests/test-parse.sh                 # every script parses (needs python3 and node)
 python3 tests/test-beta.py             # web interface, API, notifications
 python3 tests/test-container.py        # Container tab, entrypoint, update checks, template
+python3 tests/test-upstream-watch.py   # the watch files once per finding and closes superseded issues
 bash tests/test-switches.sh
 ```
 
