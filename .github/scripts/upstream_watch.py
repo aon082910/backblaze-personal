@@ -21,6 +21,11 @@ How it remembers. There is no state file. Every finding is an issue titled
 carries that title. Closing the issue is how the maintainer says "seen". This keeps the
 memory visible, survives a re-run, and costs no extra permissions.
 
+One open issue per item. Each finding names its series, the title up to the version
+("Wine wine-", "jlesage base ubuntu-26.04-v", "Upstream "). When a newer version of
+the same series turns up, the older open issues of that series are closed with a
+comment pointing at the newer one, so only the newest is left to deal with.
+
 How it tells the maintainer. A new issue is the record; the push notification is the
 nudge, sent to NOTIFY_URL when that secret is set (ntfy, Discord, Slack, Gotify or a
 JSON webhook, chosen by NOTIFY_KIND). The message names the next step and carries a
@@ -76,8 +81,10 @@ def gh(*args, check=True):
 
 
 # ---- the checks -----------------------------------------------------------------
-# Each returns a list of findings: (key, title_suffix, detail, action).
-# key is the issue title after "[update] ". action is what the maintainer does next.
+# Each returns a list of findings: (key, series, detail, action).
+# key is the issue title after "[update] ". series is the start of key that names the
+# item without its version; an open issue of the same series with an older version is
+# superseded by this one. action is what the maintainer does next.
 
 def check_wine_dev():
     tags = get_json("https://gitlab.winehq.org/api/v4/projects/wine%2Fwine/repository/tags"
@@ -97,7 +104,7 @@ def check_wine_dev():
     if not behind:
         return []
     where = ", ".join("%s is on %s" % (k, v) for k, v in sorted(behind.items()))
-    return [("Wine %s" % newest,
+    return [("Wine %s" % newest, "Wine wine-",
              "Wine %s is out on WineHQ (%s)." % (newest, where),
              "Bump WINE_REF in Dockerfile.beta and, once the beta has run well, in "
              "patches/promoted, then run the Release workflow.")]
@@ -114,7 +121,7 @@ def check_wine_stable():
     have = published_label("wine")
     if have is None or vkey(have) >= vkey(avail):
         return []
-    return [("WineHQ stable %s" % avail,
+    return [("WineHQ stable %s" % avail, "WineHQ stable ",
              "WineHQ stable is %s; the published :latest image carries Wine %s." % (avail, have),
              "Run the Release workflow to rebuild :latest on the new Wine.")]
 
@@ -153,7 +160,7 @@ def check_client():
         m = re.search(r'<update win32_version="([0-9.]+)"', xml)
         if m:
             v = m.group(1)
-            return [("Backblaze client %s" % v,
+            return [("Backblaze client %s" % v, "Backblaze client ",
                      "Backblaze is now serving client %s." % v,
                      "Containers on the unpinned tags install it at the next start. Watch the beta "
                      "for a backup pass that completes before telling anyone to move; the stable "
@@ -162,7 +169,10 @@ def check_client():
 
 
 def check_base():
-    out = []
+    # One finding per base tag, naming every Dockerfile that pins an older one. Dockerfile.beta
+    # and Dockerfile.ubuntu26 share the ubuntu-26.04 base, and two findings with one title
+    # used to file the same issue twice in one run.
+    found = {}
     for df in ("Dockerfile.ubuntu24", "Dockerfile.ubuntu26", "Dockerfile.beta"):
         if not os.path.exists(df):
             continue
@@ -179,9 +189,14 @@ def check_base():
                 if re.fullmatch(re.escape(flavour) + r"-v\d+\.\d+\.\d+", t["name"])]
         if vers and vkey(max(vers, key=vkey)) > vkey(cur):
             new = max(vers, key=vkey)
-            out.append(("jlesage base %s-v%s" % (flavour, new),
-                        "%s pins jlesage/baseimage-gui %s-v%s; v%s is out." % (df, flavour, cur, new),
-                        "Bump the tag and its digest in %s, then run the Release workflow." % df))
+            found.setdefault((flavour, new), []).append((df, cur))
+    out = []
+    for (flavour, new), pins in sorted(found.items()):
+        dfs = " and ".join(df for df, _ in pins)
+        out.append(("jlesage base %s-v%s" % (flavour, new), "jlesage base %s-v" % flavour,
+                    " ".join("%s pins jlesage/baseimage-gui %s-v%s." % (df, flavour, cur) for df, cur in pins)
+                    + " v%s is out." % new,
+                    "Bump the tag and its digest in %s, then run the Release workflow." % dfs))
     return out
 
 
@@ -199,7 +214,7 @@ def check_upstream():
         subjects = subprocess.run(["git", "log", "--format=- %s", "-n", "8", "HEAD..upstream/main"],
                                   capture_output=True, text=True, check=True).stdout.strip()
         clean = merges_clean()
-        out.append(("Upstream %s" % head,
+        out.append(("Upstream %s" % head, "Upstream ",
                     "iamfoz/backblaze-64-personal-wine-container is %d commit(s) ahead of this fork "
                     "(upstream/main at %s). %s\n\nNewest:\n%s" % (
                         behind, head,
@@ -225,12 +240,55 @@ CHECKS = (("upstream", check_upstream), ("wine-dev", check_wine_dev), ("wine-sta
 # ---- filing and telling -----------------------------------------------------------
 
 def known(title):
+    """The number of an issue (open or closed) with exactly this title, or None."""
     out = gh("issue", "list", "--repo", REPO, "--state", "all", "--search",
-             '"%s" in:title' % title, "--json", "title", "--limit", "20", check=False)
+             '"%s" in:title' % title, "--json", "number,title", "--limit", "20", check=False)
     try:
-        return any(i["title"] == title for i in json.loads(out or "[]"))
+        for i in json.loads(out or "[]"):
+            if i["title"] == title:
+                return i["number"]
     except ValueError:
+        pass
+    return None
+
+
+def open_updates():
+    """Every open [update] issue, as {number: title}. A plain list, not a search, so an
+    issue filed a moment ago is already in it."""
+    out = gh("issue", "list", "--repo", REPO, "--state", "open", "--label", "update-available",
+             "--json", "number,title", "--limit", "200", check=False)
+    try:
+        return {i["number"]: i["title"] for i in json.loads(out or "[]")
+                if i["title"].startswith("[update] ")}
+    except ValueError:
+        return {}
+
+
+def older(series, old_key, new_key):
+    """Whether old_key is an older version of the same series as new_key. Upstream
+    commits have no order of their own: any other one is older than the newest."""
+    if not old_key.startswith(series) or old_key == new_key:
         return False
+    old_v, new_v = old_key[len(series):], new_key[len(series):]
+    if series == "Upstream ":
+        return True
+    if not re.search(r"\d", old_v) or not re.search(r"\d", new_v):
+        return False
+    return vkey(old_v) < vkey(new_v)
+
+
+def supersede(series, key, number, still_open):
+    """Close the open issues of this series that an older version filed."""
+    for n, title in sorted(still_open.items()):
+        if n == number or not older(series, title[len("[update] "):], key):
+            continue
+        if DRY:
+            print("DRY  would close #%d (%s), superseded by #%s" % (n, title, number))
+            continue
+        gh("issue", "close", str(n), "--repo", REPO, "--reason", "not planned", "--comment",
+           "Superseded by #%s ([update] %s)." % (number, key), check=False)
+        print("closed   #%d %s, superseded by #%s" % (n, title, number))
+        del still_open[n]
 
 
 def file_issue(title, body):
@@ -239,8 +297,10 @@ def file_issue(title, body):
         return "(dry run)"
     gh("label", "create", "update-available", "--repo", REPO, "--color", "0E8A16",
        "--description", "A dependency or upstream moved", "--force", check=False)
-    return gh("issue", "create", "--repo", REPO, "--title", title, "--body", body,
-              "--label", "update-available").strip()
+    url = gh("issue", "create", "--repo", REPO, "--title", title, "--body", body,
+             "--label", "update-available").strip()
+    m = re.search(r"/issues/(\d+)\s*$", url)
+    return int(m.group(1)) if m else url
 
 
 def notify(title, message, click):
@@ -269,6 +329,8 @@ def notify(title, message, click):
 
 def main():
     filed, errors = [], []
+    seen = {}                     # title -> issue number, for the titles handled this run
+    still_open = open_updates()
     for name, fn in CHECKS:
         try:
             findings = fn()
@@ -276,17 +338,22 @@ def main():
             errors.append("%s: %s" % (name, exc))
             print("check %s failed: %s" % (name, exc), file=sys.stderr)
             continue
-        for key, detail, action in findings:
+        for key, series, detail, action in findings:
             title = "[update] " + key
-            if known(title):
-                print("known    %s" % title)
+            if title in seen:
                 continue
-            body = ("%s\n\n**Next step:** %s\n\nPublish: https://github.com/%s/actions/workflows/release.yml\n\n"
-                    "Close this issue once it is dealt with; closing it is what stops the nudge, "
-                    "and a closed issue still stops it being filed twice.\n" % (detail, action, REPO))
-            file_issue(title, body)
-            filed.append((key, detail, action))
-            print("%s %s" % ("would file" if DRY else "filed   ", title))
+            number = known(title)
+            if number is not None:
+                print("known    %s" % title)
+            else:
+                body = ("%s\n\n**Next step:** %s\n\nPublish: https://github.com/%s/actions/workflows/release.yml\n\n"
+                        "Close this issue once it is dealt with; closing it is what stops the nudge, "
+                        "and a closed issue still stops it being filed twice.\n" % (detail, action, REPO))
+                number = file_issue(title, body)
+                filed.append((key, detail, action))
+                print("%s %s" % ("would file" if DRY else "filed   ", title))
+            seen[title] = number
+            supersede(series, key, number, still_open)
     if filed:
         lines = ["%s" % d for _, d, _ in filed]
         notify("Backblaze container: %d update%s waiting" % (len(filed), "" if len(filed) == 1 else "s"),

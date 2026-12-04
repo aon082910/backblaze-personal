@@ -233,9 +233,18 @@
   function title(){
     fetch('/monitor/manage/status', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
       var mark = '';
-      if(j.health && j.health.length) mark = '! ';
+      // Only warnings still on show: the feed also carries the ones dismissed
+      // or switched off in Settings, which the pages leave out, so counting
+      // them kept a "!" on the tab while every page looked clear.
+      var showing = (j.health || []).filter(function(h){ return !h.dismissed && !h.hidden; });
+      if(showing.length) mark = '! ';
       else if(j.paused) mark = '\u275A\u275A ';
       else if(j.state === 'Transmitting' || j.state === 'Uploading') mark = '\u25CF ';
+      // Busy but not sending: a scan, the client's "Producing file lists", or
+      // a pass getting ready. The Monitor's favicon is yellow for the same states.
+      else if(/^(Scanning|Producing|Preparing)/.test(j.state || '')) mark = '\u25D0 ';
+      // Anything else the client reports is waiting for its next pass.
+      else if(j.state) mark = '\u25CB ';
       document.title = mark + 'Backblaze 64';
     }).catch(function(){});
   }

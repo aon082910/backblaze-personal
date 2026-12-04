@@ -45,6 +45,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Full history: test-switches.sh checks that patches/promoted's
+          # PATCHES_FROM names a commit, which may be an older one.
+          fetch-depth: 0
 
       # The suites need the same Python as the image (3.12) and, for the parse
       # gate's node --check, a node on PATH. ubuntu-latest carries both. This step
@@ -77,10 +81,20 @@ jobs:
       # and the update checks with their once-only announcements.
       - name: Test the container settings and update checks
         run: python3 tests/test-container.py
+      # The upstream watch: one issue per finding, older issues of an item closed.
+      - name: Test the upstream watch's issue filing
+        run: python3 tests/test-upstream-watch.py
 
   build:
     needs: tests
-    runs-on: ubuntu-latest
+    # Pinned to the 24.04 runner, not ubuntu-latest. The 26.04 runner image ships
+    # Docker 29.4.2, whose default seccomp profile blocks 32-bit socket calls
+    # (moby/moby#52506, fixed in 29.4.3). WineHQ's noble build (Dockerfile.ubuntu24)
+    # is old-style WoW64, so wineboot runs a 32-bit process and first boot dies
+    # with "wine: socket : Function not implemented". Users on any other Docker
+    # version are not affected. Move back to ubuntu-latest once its Docker is
+    # 29.4.3 or later.
+    runs-on: ubuntu-24.04
     env:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     strategy:
@@ -321,7 +335,8 @@ jobs:
 
       - name: Check the beta carries the patched Wine
         run: |
-          set -eu
+          # -x names each check in the log, so a silent grep -q failure is traceable.
+          set -eux
           # The stable images install winehq-stable into /usr. Only the beta builds
           # Wine into /opt/wine. If that is missing, the patch is not in the image.
           docker run --rm --entrypoint /opt/wine/bin/wine bb-beta-test:local --version
@@ -336,10 +351,15 @@ jobs:
           # Unset, the patched Wine behaves as upstream, so a beta that lost
           # these defaults would quietly lose its fixes.
           docker run --rm --entrypoint sh bb-beta-test:local -c '
-            set -eu
+            set -eux
             grep -q "^applied wine-writability-fix switch" /opt/wine/share/bb64-patches
             grep -aq WINE_SOCK_SEND_READY /opt/wine/bin/wineserver
-            for v in WINE_SOCK_SEND_READY WINE_SOCK_FDWRITE_REARM WINE_SERVICE_TOKEN WINE_OFD_LOCKS WINE_CASE_CACHE; do
+            # The heap switch is read from the Unix environment by the Unix side of
+            # ntdll, so the name is in ntdll.so, not the PE ntdll.dll.
+            grep -q "^applied wine-heap-lfh-reuse switch" /opt/wine/share/bb64-patches
+            grep -aq WINE_HEAP_LFH_REUSE /opt/wine/lib/wine/x86_64-unix/ntdll.so \
+              || { echo "WINE_HEAP_LFH_REUSE is not in ntdll.so" >&2; exit 1; }
+            for v in WINE_SOCK_SEND_READY WINE_SOCK_FDWRITE_REARM WINE_SERVICE_TOKEN WINE_OFD_LOCKS WINE_CASE_CACHE WINE_HEAP_LFH_REUSE; do
               eval "test \"\${$v:-}\" = 1" || { echo "beta default $v is not 1" >&2; exit 1; }
             done
           '
@@ -355,7 +375,7 @@ jobs:
           # build if any is missing. The five below are the same five, by name, so
           # this stays an independent re-check of the image that ships.
           docker run --rm --entrypoint sh bb-beta-test:local -c '
-            set -eu
+            set -eux
             command -v setpriv >/dev/null
             sh -n /usr/local/bin/bb-doctor
             for part in asuser skipped drives config passes; do
@@ -368,6 +388,16 @@ jobs:
             bash -n /startapp.sh
             grep -q BACKBLAZE_VERSION /startapp.sh
           '
+
+      - name: Show what the beta image holds, when its check fails
+        if: failure()
+        run: |
+          docker run --rm --entrypoint sh bb-beta-test:local -c '
+            cat /etc/bb-build; ls -la /opt/wine /opt/wine/share
+            cat /opt/wine/share/bb64-patches
+            ls -la /opt/wine/bin/wineserver /opt/wine/lib/wine/x86_64-unix/ntdll.so
+            grep -ac sock_stream_send_ready /opt/wine/bin/wineserver
+          ' || true
 
       - name: Push the beta image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a  # v7.3.0
@@ -525,6 +555,7 @@ jobs:
             grep -aq WINE_SOCK_SEND_READY /opt/wine/bin/wineserver
             test "$(readlink -f "$(command -v wineserver)")" = /opt/wine/bin/wineserver
             test "$WINE_SOCK_SEND_READY" = 1 && test "$WINE_SERVICE_TOKEN" = 1 && test "$WINE_OFD_LOCKS" = 1
+            test "$WINE_HEAP_LFH_REUSE" = 1
             test "$WINE_SOCK_FDWRITE_REARM" = 0 && test "$WINE_CASE_CACHE" = 0
             test -z "$BACKBLAZE_VERSION"
           '

@@ -118,6 +118,9 @@ EXTRA = [
     ("Wine: case-sensitivity cache", "WINE_CASE_CACHE", "0|1",
      "Patched and beta tags only. Decides case sensitivity once per device instead of after every failed lookup; large speed-up on "
      "Unraid user shares. The beta image turns it on; :latest-patched leaves it off.", "0"),
+    ("Wine: heap memory reuse", "WINE_HEAP_LFH_REUSE", "1|0",
+     "Beta tag for now; :latest-patched takes it at the next promotion. Lets Wine's heap reuse memory the client has freed, as "
+     "Windows does. On a 15-million-file backup bztransmit went from 27 GB to 6.5 GB.", "1"),
     ("Ignore saved Container-tab values", "BB_IGNORE_UI_SETTINGS", "0|1",
      "Set to 1 for one start to ignore everything saved on the Container tab, for example after locking yourself out with a web "
      "login. Set it back to 0 afterwards.", "0"),

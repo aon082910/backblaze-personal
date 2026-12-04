@@ -349,7 +349,7 @@ ok(tpl.findtext("ExtraParams") == "--restart=unless-stopped", "the template sets
 ok(tpl.findtext("Repository").startswith("allornothing/backblaze-personal:"), "the template pulls from your Docker Hub namespace")
 ok(bydef["/config"].get("Required") == "true" and bydef["5800"].get("Type") == "Port", "the config path and web port are present and required")
 wine = [t for t in targets if t.startswith("WINE_")]
-ok(len(wine) == 5, "the five Wine patch switches are in the template")
+ok(len(wine) == 6, "the six Wine patch switches are in the template")
 
 print()
 print("%d checks, %d failures" % (COUNT[0], len(FAIL)))
