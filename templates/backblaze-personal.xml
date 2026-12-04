@@ -22,9 +22,9 @@ Backblaze client, and a template that exposes every option.
 Not affiliated with or supported by Backblaze. The container needs read-write access to what it backs up: Backblaze writes
 a .bzvol folder into the root of every drive. Map each folder you want protected to /drive_d, /drive_e and so on.
 
-Image tags (edit the Repository field to switch): latest = WineHQ stable, pins client 10.0.1.1069; latest-patched = the
+Image tags (edit the Repository field to switch): latest = WineHQ stable on Ubuntu 26.04, pins client 10.0.1.1069; latest-patched = the
 fork's patched Wine, fixes on, follows the newest client; beta = patched Wine with the performance patches on, weekly;
-ubuntu26 = early access. On a patched or beta tag, clear Pin the Backblaze client.
+ubuntu24 = the Ubuntu 24.04 build, only for Docker older than 29.4.2. On a patched or beta tag, clear Pin the Backblaze client.
 
 First start: open the Web UI, sign in to your Backblaze account in the desktop, and let the first backup run. Nothing is
 sent to this project; update checks fetch version numbers from Docker Hub, WineHQ and Backblaze only.

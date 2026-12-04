@@ -33,8 +33,8 @@ Actions → **Release** → *Run workflow*.
 
 The workflow tags the commit, starts **Docker Build and Push** on the tag, and creates a GitHub release. That workflow runs the
 test suites, builds each image, boots it and runs the smoke test, then pushes to Docker Hub:
-`:latest`, `:ubuntu24`, `:ubuntu26`, `:<version>`, `:<version>-ubuntu26`, `:latest-patched`, `:<version>-patched`. `:beta` is
-rebuilt every Monday on its own schedule.
+`:latest`, `:ubuntu24`, `:ubuntu26`, `:<version>`, `:<version>-ubuntu24`, `:latest-patched`, `:<version>-patched`. `:beta` is
+rebuilt every Monday on its own schedule. `:latest`, `:main` and `:<version>` are the Ubuntu 26.04 build.
 
 Unraid users then see "update ready" on their Docker tab.
 

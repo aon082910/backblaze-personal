@@ -160,23 +160,24 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           # Each variant always gets its own :ubuntuNN tag. The shared, unsuffixed
           # tags (:latest, :main, the version tag) belong to the DEFAULT variant
-          # only - the oldest supported LTS (ubuntu24) - so they stay stable and the
-          # two matrix jobs never clobber each other's tags. :latest only moves on a
-          # release-tag push. The newer LTS is reachable via :ubuntu26 (and
-          # :<version>-ubuntu26 on releases) for early validation.
+          # only - ubuntu26 - so the two matrix jobs never clobber each other's tags.
+          # ubuntu26 is the default because every release so far has shipped it as
+          # :latest, and WineHQ's noble (24.04) build fails its first boot on Docker
+          # 29.4.2 and later (moby/moby#52506), which Unraid now ships. :latest only
+          # moves on a release-tag push. The 24.04 build stays reachable via
+          # :ubuntu24 (and :<version>-ubuntu24 on releases).
           # latest=false: metadata-action's default (latest=auto) adds :latest on
-          # every tag event, including the ubuntu26 job's -ubuntu26 version tag.
-          # Both matrix jobs then pushed :latest and the later one won, so the
-          # v10.2.2-aon.1 and -aon.2 releases left :latest on the ubuntu26 build.
-          # With auto off, the explicit raw entry below is the only source of it.
+          # every tag event, including the other job's suffixed version tag, so
+          # both matrix jobs pushed :latest and the later one won. With auto off,
+          # the explicit raw entry below is the only source of it.
           flavor: |
             latest=false
           tags: |
             type=raw,value=${{ matrix.dockerfile }}
-            type=ref,event=tag,enable=${{ matrix.dockerfile == 'ubuntu24' }}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') && matrix.dockerfile == 'ubuntu24' }}
-            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' && matrix.dockerfile == 'ubuntu24' }}
-            type=ref,event=tag,suffix=-ubuntu26,enable=${{ matrix.dockerfile == 'ubuntu26' }}
+            type=ref,event=tag,enable=${{ matrix.dockerfile == 'ubuntu26' }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') && matrix.dockerfile == 'ubuntu26' }}
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' && matrix.dockerfile == 'ubuntu26' }}
+            type=ref,event=tag,suffix=-ubuntu24,enable=${{ matrix.dockerfile == 'ubuntu24' }}
 
       # Set up cache
       - name: Setup Docker build cache

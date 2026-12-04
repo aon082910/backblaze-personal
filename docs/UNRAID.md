@@ -29,10 +29,10 @@ Edit the **Repository** field to change tag.
 
 | Tag | Wine | Backblaze client | Use it when |
 |---|---|---|---|
-| `allornothing/backblaze-personal:latest` | WineHQ stable | pinned to 10.0.1.1069 | You want the least surprise. Default. |
+| `allornothing/backblaze-personal:latest` | WineHQ stable on Ubuntu 26.04 | pinned to 10.0.1.1069 | You want the least surprise. Default. |
 | `:latest-patched` | the fork's patched Wine, fixes on | follows Backblaze's newest | You want client 10.0.3+ or the upload fix. Clear **Pin the Backblaze client**. |
 | `:beta` | patched Wine, performance patches on, rebuilt weekly | follows the newest | Upload speed is why you are here. |
-| `:ubuntu26` | WineHQ stable on Ubuntu 26.04 | pinned | Early access to the next base. |
+| `:ubuntu24` | WineHQ stable on Ubuntu 24.04 | pinned | Only on Docker older than 29.4.2: its first boot fails there and later. |
 | `:v10.2.2-aon.1` and so on | as the tag it was cut from | | You want to stay on one release. |
 
 Moving between `:latest` and a patched tag is safe: the Wine prefix upgrades in place. Moving back down usually works but
