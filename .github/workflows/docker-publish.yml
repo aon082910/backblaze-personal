@@ -164,6 +164,13 @@ jobs:
           # two matrix jobs never clobber each other's tags. :latest only moves on a
           # release-tag push. The newer LTS is reachable via :ubuntu26 (and
           # :<version>-ubuntu26 on releases) for early validation.
+          # latest=false: metadata-action's default (latest=auto) adds :latest on
+          # every tag event, including the ubuntu26 job's -ubuntu26 version tag.
+          # Both matrix jobs then pushed :latest and the later one won, so the
+          # v10.2.2-aon.1 and -aon.2 releases left :latest on the ubuntu26 build.
+          # With auto off, the explicit raw entry below is the only source of it.
+          flavor: |
+            latest=false
           tags: |
             type=raw,value=${{ matrix.dockerfile }}
             type=ref,event=tag,enable=${{ matrix.dockerfile == 'ubuntu24' }}
