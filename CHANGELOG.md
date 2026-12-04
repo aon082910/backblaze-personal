@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [10.2.2-aon.2] - 2026-12-04
+
+### Changed
+
+- The stable images (`:latest`, `:ubuntu24`, `:ubuntu26`) and the beta move to `jlesage/baseimage-gui` v4.15.2 (from
+  v4.14.0, by way of v4.15.1).
+- Merges upstream up to its current head. The beta moves to Wine 11.23 and gains the `WINE_HEAP_LFH_REUSE` switch, which the
+  Unraid template now lists.
+- The upstream watch files one issue per base tag (the 26.04 base used to be filed once per Dockerfile) and closes the
+  older open issue of an item when a newer version turns up.
+- CI builds the stable images on the `ubuntu-24.04` runner. The newer runner's Docker 29.4.2 blocks the 32-bit socket
+  calls that WineHQ's noble build makes on first boot (moby/moby#52506). Users on other Docker versions are not affected.
+
 ## [10.2.2-aon.1] - 2026-10-11
 
 First release of the Unraid fork (aon082910/backblaze-personal), on top of upstream 10.2.2.

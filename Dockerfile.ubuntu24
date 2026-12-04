@@ -27,7 +27,7 @@ RUN sh /wine/patches/build-wine.sh deps
 COPY patches/ /wine/patches/
 RUN sh /wine/patches/build-wine.sh build
 
-FROM jlesage/baseimage-gui:ubuntu-24.04-v4.15.1@sha256:7d8766b2ecbd03073aff5446186c5304fa86dfe42365af87fbe1224e97945241 AS base
+FROM jlesage/baseimage-gui:ubuntu-24.04-v4.15.2@sha256:1ad84112de91fb882c092e30935712e6ba6a34cf26e02c54fb1a98d6652e7ac8 AS base
 
 ENV WINEPREFIX=/config/wine/
 # Backblaze 10.x is a native 64-bit app, so the prefix must be win64.

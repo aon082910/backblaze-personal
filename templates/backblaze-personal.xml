@@ -35,6 +35,12 @@ over. Do not run two containers on one folder.
   <Category>Backup: Tools:</Category>
   <ExtraSearchTerms>backblaze backup wine cloud offsite personal b2 vnc novnc</ExtraSearchTerms>
   <Changes>
+### Fork 10.2.2-aon.2 (2026-12-04)
+- Base image updated to jlesage/baseimage-gui v4.15.2 (Ubuntu 24.04 and 26.04).
+- Brings in the latest changes from the upstream project.
+- Beta tag: Wine 11.23. New setting "Wine: heap memory reuse" (WINE_HEAP_LFH_REUSE), used by the beta for now, which cuts
+  the client's memory use on very large backups.
+
 ### Fork 10.2.2-aon.1
 - Container tab: every environment setting is editable in the browser (user and group, time zone, screen, web login, VNC
   password, client pin, ports, priority...), applied at the next start, with a Restart button.
