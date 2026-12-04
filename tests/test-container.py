@@ -239,7 +239,7 @@ ok(isinstance(S["settings"], list) and S["pending"] in (True, False), "a corrupt
 # ---- the update checks -------------------------------------------------------------
 import bbupdate as U
 
-stamp = {"variant": "ubuntu24", "version": "latest", "built": "2026-10-01T00:00:00Z"}
+stamp = {"variant": "ubuntu26", "version": "latest", "built": "2026-10-01T00:00:00Z"}
 img = U.check_image(stamp, fetch=lambda u: {"last_updated": "2026-10-05T12:00:00.000000Z"})
 ok(img["update"] is True and img["channel"] == "latest", "a floating tag pushed after the build is an update")
 img = U.check_image(stamp, fetch=lambda u: {"last_updated": "2026-10-01T01:00:00.000000Z"})
@@ -252,13 +252,17 @@ img = U.check_image({"variant": "", "version": "dev"}, fetch=lambda u: 1 / 0)
 ok(img["update"] is False and "local" in img["note"], "a local build is not compared with anything")
 tags = {"results": [{"name": "v10.2.2-aon.1", "last_updated": "a"}, {"name": "v10.2.2-aon.2", "last_updated": "b"},
                     {"name": "v10.2.2-aon.2-ubuntu26", "last_updated": "c"}, {"name": "latest", "last_updated": "d"},
-                    {"name": "v10.3.0-patched", "last_updated": "e"}]}
-img = U.check_image({"variant": "ubuntu24", "version": "v10.2.2-aon.1", "built": "2026-10-01T00:00:00Z"}, fetch=lambda u: tags)
+                    {"name": "v10.3.0-patched", "last_updated": "e"}, {"name": "v10.2.3-aon.1-ubuntu24", "last_updated": "f"}]}
+img = U.check_image({"variant": "ubuntu26", "version": "v10.2.2-aon.1", "built": "2026-10-01T00:00:00Z"}, fetch=lambda u: tags)
 ok(img["update"] is True and img["latest"] == "v10.2.2-aon.2", "a version tag is compared with the newest version tag of the same kind")
 img = U.check_image({"variant": "ubuntu24-patched", "version": "v10.2.2-aon.1-patched", "built": "x"}, fetch=lambda u: tags)
 ok(img["update"] is True and img["latest"] == "v10.3.0-patched", "the -patched flavour only sees -patched tags")
-img = U.check_image({"variant": "ubuntu24", "version": "v10.2.2-aon.2", "built": "x"}, fetch=lambda u: tags)
+img = U.check_image({"variant": "ubuntu26", "version": "v10.2.2-aon.2", "built": "x"}, fetch=lambda u: tags)
 ok(img["update"] is False, "the newest version tag is up to date")
+img = U.check_image({"variant": "ubuntu26", "version": "v10.2.2-aon.1-ubuntu26", "built": "x"}, fetch=lambda u: tags)
+ok(img["update"] is True and img["latest"] == "v10.2.2-aon.2", "an old -ubuntu26 tag is offered the plain version tag the 26.04 build now uses")
+img = U.check_image({"variant": "ubuntu24", "version": "v10.2.2-aon.2-ubuntu24", "built": "x"}, fetch=lambda u: tags)
+ok(img["update"] is True and img["latest"] == "v10.2.3-aon.1-ubuntu24", "the 24.04 build only sees -ubuntu24 tags")
 
 w = U.check_wine(running=("11.0", False), fetch_stable=lambda: "11.0.1")
 ok(w["update"] is True and w["flavour"] == "winehq", "WineHQ's stable moving on is an update for the stable image")

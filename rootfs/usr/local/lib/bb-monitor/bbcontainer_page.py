@@ -78,8 +78,8 @@ in the Docker template; <em>Follow the container</em> puts it back.</p>
   <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
     <button id="upd-check">Check now</button><span class="dim" id="upd-when"></span>
   </div>
-  <p class="dim" style="margin-top:10px;">To switch image tag (<code>latest</code> WineHQ stable, <code>latest-patched</code> the fork's
-  Wine, <code>beta</code>, <code>ubuntu26</code>), edit this container in Unraid's Docker tab and change the Repository to
+  <p class="dim" style="margin-top:10px;">To switch image tag (<code>latest</code> WineHQ stable on Ubuntu 26.04, <code>latest-patched</code> the fork's
+  Wine, <code>beta</code>, <code>ubuntu24</code>), edit this container in Unraid's Docker tab and change the Repository to
   <code>allornothing/backblaze-personal:&lt;tag&gt;</code>. On a patched or beta tag, unpin the client.</p>
   <p class="dim" style="margin-top:10px;">To update the image itself, open Unraid's <strong>Docker</strong> tab, choose
   <em>Check for updates</em>, then <em>apply update</em> on this container. Notices go to the endpoints on the Settings tab

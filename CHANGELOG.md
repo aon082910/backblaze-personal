@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `:latest`, `:main` and the plain version tag are now the Ubuntu 26.04 build on purpose. They already were by accident in
+  every release so far (both builds pushed `:latest` and the 26.04 one finished last). The 24.04 build moves to
+  `:ubuntu24` and `:<version>-ubuntu24`; its first boot fails on Docker 29.4.2 and later, which Unraid now ships.
+
 ## [10.2.2-aon.2] - 2026-12-04
 
 ### Changed
