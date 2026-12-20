@@ -2,7 +2,7 @@
 #
 # Kept out of bb-monitor-web, which is already one very large file, and written as a raw
 # string so the JavaScript below needs no escaping. bb-monitor-web calls html() with its
-# own theme and page CSS, so this tab follows whichever of the thirteen themes was chosen
+# own theme, page and look CSS, so this tab follows whichever of the fourteen themes was chosen
 # in the Monitor, and anything it adds to those later.
 #
 # The page holds no setting names or limits of its own. It draws what /manage/container
@@ -63,6 +63,7 @@ PAGE = r"""<!doctype html>
   .upd{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:8px 0;border-top:1px solid var(--track-border);}
   .upd:first-of-type{border-top:0;}
   #msg.bad{color:var(--bad);} #msg.good{color:var(--good);}
+@@LOOK_CSS@@
 </style></head><body>
 <h1>Container</h1>
 <p class="dim">Settings the container reads when it starts, and whether anything newer than what it runs exists. A change made
@@ -327,6 +328,7 @@ get('manage/updates').then(renderUpdates);
 """
 
 
-def html(theme_css, page_css):
+def html(theme_css, page_css, look_css=""):
     """The page with the monitor's theme and shared CSS spliced in."""
-    return PAGE.replace("@@THEME_CSS@@", theme_css).replace("@@PAGE_CSS@@", page_css)
+    return (PAGE.replace("@@THEME_CSS@@", theme_css).replace("@@PAGE_CSS@@", page_css)
+            .replace("@@LOOK_CSS@@", look_css))

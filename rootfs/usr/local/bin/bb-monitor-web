@@ -422,7 +422,16 @@ def snapshot_to_json(d):
 # --hi-bg, --hi-fg and the track colours. The other pages use --dim, which is
 # derived from each palette below rather than kept as a fourteenth value.
 THEME_CSS = """  :root{
-    /* Blue, matching the original curses console */
+    /* Unraid, the default: the black theme of Unraid's own webGUI (DESIGN.md).
+       --bad is lighter than Unraid's brand red, which is under AA on this page. */
+    --bg:#1d1b1b; --panel:#262626; --border:#4a4a4a; --title:#ff8c2f;
+    --text:#f2f2f2; --hi-bg:#e8e8e8; --hi-fg:#1d1b1b;
+    --good:#33cc33; --warn:#ff9900; --bad:#ff5a4f;
+    --track-bg:#141212; --track-border:#4a4a4a; --scanline:0;
+  }
+  html[data-theme="blue"]{
+    /* Blue, matching the original curses console. The default until the
+       Unraid palette took its place. */
     --bg:#0a1830; --panel:#0e2148; --border:#39c5ff; --title:#39c5ff;
     --text:#d7e6ff; --hi-bg:#d7e6ff; --hi-fg:#0a1830;
     --good:#3ddc6b; --warn:#ffd23d; --bad:#ff5a5a;
@@ -519,6 +528,44 @@ THEME_CSS = """  :root{
 PAGE_CSS = """  html{background:var(--bg);}
 """
 
+# The Unraid layout (DESIGN.md), spliced at the end of each plain page's style
+# so it wins over the page's own rules of the same weight. Colours stay theme
+# variables, so every palette still works. The Monitor does not take it: it
+# keeps the curses console's layout on purpose.
+LOOK_CSS = """  body{font-family:"Clear Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  h1{font-size:15px;font-weight:600;letter-spacing:1.8px;color:var(--text);background:var(--panel);
+    border-bottom:1px solid var(--border);padding:8px 12px;margin:0 0 12px;}
+  h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--title);}
+  /* A program's name is what gets typed, so it keeps its case. */
+  h2.cmd{text-transform:none;letter-spacing:0;font-size:14px;}
+  h3{letter-spacing:.6px;}
+  a{color:var(--title);}
+  .panel{border-radius:4px;}
+  /* Unraid's buttons: an orange outline and orange capitals, filled on hover.
+     Chips, links and icon buttons keep their own look. */
+  button:where(:not(.chip,.link,.lnk,.icon-btn)){background:transparent;color:var(--title);
+    border:1px solid var(--title);border-radius:4px;padding:7px 14px;font-size:12px;font-weight:700;
+    text-transform:uppercase;letter-spacing:1.4px;line-height:1.4;}
+  button.ghost:where(:not(.chip,.link,.lnk,.icon-btn)){color:var(--text);border-color:var(--dim);}
+  button.primary{background:var(--title);color:var(--bg);border-color:var(--title);}
+  button:where(:not(.chip,.link,.lnk,.icon-btn)):hover:not(:disabled),
+  button:where(:not(.chip,.link,.lnk,.icon-btn)):focus-visible{background:var(--title);color:var(--bg);
+    border-color:var(--title);outline:none;}
+  /* Unraid's inputs: no box, a line under the field. :root lifts these over
+     the pages' own field rules. */
+  :root input:is([type=text],[type=number],[type=password],[type=time],[type=search],[type=url]),:root select{
+    background:transparent;border:0;border-bottom:1px solid var(--dim);border-radius:0;color:var(--text);
+    padding:6px 2px;}
+  :root select{background:var(--bg);}
+  :root input:is([type=text],[type=number],[type=password],[type=time],[type=search],[type=url]):focus,
+  :root select:focus{outline:none;border-bottom:2px solid var(--title);padding-bottom:5px;}
+  th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--dim);
+    background:var(--panel);}
+  tbody tr:nth-child(even) td{background:rgba(255,255,255,.03);}
+  tbody tr:hover td{background:rgba(255,255,255,.06);}
+  @media (min-width:561px){ th,td{padding:8px 10px;} }
+"""
+
 # The key management page, framed by the API tab in the shell. Served from
 # /apikeys, which is reached as /monitor/apikeys and so sits behind the same
 # auth_request as the dashboard. Creating a key must never be reachable from the
@@ -611,7 +658,7 @@ KEYS_HTML = """<!doctype html>
   @media (max-width:560px){ table,thead,tbody,tr,th,td{display:block;}
     thead{display:none;} tr{border-bottom:1px solid var(--border);padding:6px 0;}
     th,td{border:none;padding:2px 0;white-space:normal;} }
-</style></head><body>
+""" + LOOK_CSS + """</style></head><body>
 
 <h1>API</h1>
 <p class="dim">Read status and control the backup from outside the browser. It runs on this
@@ -939,7 +986,7 @@ SETTINGS_HTML = """<!doctype html>
        cells read as four unrelated lines. */
     #kinds tr{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 0;}
     #kinds td{padding:0;} #kinds td.label{flex:1 0 100%;} #kinds td:empty{display:none;} }
-</style></head><body>
+""" + LOOK_CSS + """</style></head><body>
 
 <h1>Settings</h1>
 
@@ -1001,7 +1048,7 @@ SETTINGS_HTML = """<!doctype html>
   <div id="notices-err" class="err" hidden></div>
 </div>
 
-<h2>bb-doctor</h2>
+<h2 class="cmd">bb-doctor</h2>
 <div class="panel" id="doctor">
   <p class="dim">The read-speed sample in bb-doctor's Source drives section reads 64 MB from the first
   file over 64 MB it finds under each drive root. How far down it looks is a trade-off. Three levels is
@@ -1907,7 +1954,7 @@ STATUS_HTML = """<!doctype html>
   @media (max-width:560px){ table,thead,tbody,tr,th,td{display:block;}
     thead{display:none;} tr{border-bottom:1px solid var(--border);padding:6px 0;}
     th,td{border:none;padding:2px 0;white-space:normal;} }
-</style></head><body>
+""" + LOOK_CSS + """</style></head><body>
 
 <h1>Status</h1>
 <p class="dim">What needs your attention, from the client's records.</p>
@@ -2379,7 +2426,7 @@ TOOLS_HTML = """<!doctype html>
   @media (max-width:560px){ table,thead,tbody,tr,th,td{display:block;}
     thead{display:none;} tr{border-bottom:1px solid var(--border);padding:6px 0;}
     th,td{border:none;padding:2px 0;white-space:normal;} td.act{text-align:left;} }
-</style></head><body>
+""" + LOOK_CSS + """</style></head><body>
 
 <h1>Tools</h1>
 <p class="dim">Runs the same programs as the console, as the container user. Output is shown as
@@ -2389,7 +2436,7 @@ the program prints it, ready to copy into a forum post or an issue.</p>
 <div id="tools"></div>
 
 <div class="panel" id="report">
-  <h2>bb-report</h2>
+  <h2 class="cmd">bb-report</h2>
   <p class="dim">Builds a sanitised diagnostic bundle to attach to a forum post or an issue.
   File names are replaced with keyed hashes, and no account details or keys are collected.
   Have a look through it before you post it.</p>
@@ -2464,7 +2511,7 @@ function renderTool(t){
   var body = t.inline ? '<div class="verdict" id="v-' + n + '" hidden></div>'
                       : '<pre id="out-' + n + '" hidden></pre>';
   return '<div class="panel" id="t-' + n + '">' +
-    '<h2>' + esc(t.label) + '</h2><p class="dim">' + esc(t.does) + '</p>' + opts +
+    '<h2 class="cmd">' + esc(t.label) + '</h2><p class="dim">' + esc(t.does) + '</p>' + opts +
     '<div class="row">' +
       '<button data-run="' + n + '"' + (t.available ? '' : ' disabled') + '>Run</button>' + buttons +
       '<span class="status" id="st-' + n + '">' + (t.available ? '' : 'not in this image') + '</span>' +
@@ -3103,7 +3150,7 @@ def metrics_text(api):
 
 
 # ---- HTTP server -----------------------------------------------------------
-CONTAINER_HTML = bbcontainer_page.html(THEME_CSS, PAGE_CSS)
+CONTAINER_HTML = bbcontainer_page.html(THEME_CSS, PAGE_CSS, LOOK_CSS)
 
 INDEX_HTML = """<!doctype html>
 <html><head><meta charset="utf-8">
@@ -3257,7 +3304,7 @@ INDEX_HTML = """<!doctype html>
   #settings-btn:hover,#settings-btn:focus{background:var(--hi-fg);color:var(--hi-bg);}
   /* The pause control takes the settings button's shape and its variables and
      names no colour, so a control added to the title bar stays legible in all
-     thirteen themes. It starts
+     fourteen themes. It starts
      hidden and is revealed by the first poll that succeeds, so it never offers
      to act on a state the page has not read yet. */
   #pause-btn{font-family:inherit;font-size:12px;line-height:1;background:transparent;
@@ -3385,6 +3432,7 @@ INDEX_HTML = """<!doctype html>
       <div class="frow">
         <label for="theme-select">Colour theme</label>
         <select id="theme-select">
+          <option value="unraid">Unraid</option>
           <option value="blue">Blue (Classic)</option>
           <option value="dark">Dark</option>
           <option value="matrix">Matrix</option>
@@ -4129,7 +4177,7 @@ async function tick(){
   var themeParam = params.get('theme');
   var saved = themeParam || (function(){
     try { return localStorage.getItem('bbMonitorTheme'); } catch(e){ return null; }
-  })() || 'blue';
+  })() || 'unraid';
   document.documentElement.setAttribute('data-theme', saved);
   sel.value = saved;
   updateFavicon(lastState);

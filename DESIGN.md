@@ -52,7 +52,7 @@ No other literal colors in page CSS. The one exception is `.icon-btn svg`, white
 - The Monitor: unchanged monospace (`"Cascadia Mono", Consolas, Menlo, monospace`).
 - Code, paths and times: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 - Page titles (`h1`): 15px, weight 600, letter spacing 1.8px, in the title band.
-- Section titles (`h2`): 13px, weight 700, UPPERCASE, letter spacing 1.2px, orange.
+- Section titles (`h2`): 13px, weight 700, UPPERCASE, letter spacing 1.2px, orange. A title that is a program name (`h2.cmd`: bb-doctor, bb-report) keeps its case and monospace, because it is what gets typed.
 - Tab names, buttons and table headers: UPPERCASE, bold, letter-spaced (1.8px tabs, 1.4px buttons, 1px headers).
 
 ## Spacing and shape
@@ -79,7 +79,8 @@ No other literal colors in page CSS. The one exception is `.icon-btn svg`, white
 - Text, number, password and time inputs and selects: transparent background, no side or top border, a 1px `--dim` line under them, 0 corners, `--text` text. Focus turns the line `--title` and 2px thick.
 - Buttons: transparent, 1px `--title` outline, `--title` text, 12px bold UPPERCASE with 1.4px letter spacing, 7px 14px padding, 4px corners. Hover and focus fill `--title` with `--bg` text.
 - The main button of a form (`button.primary`, "Save changes") is filled from the start.
-- Quiet buttons (`button.ghost`, `.link`, icon buttons, chips) keep their own look: no outline, normal case.
+- Secondary buttons (`button.ghost`: Refresh, Add endpoint, Remove) have the same shape with a `--dim` outline and `--text` text, and fill orange on hover.
+- Link buttons (`.link`, `.lnk`), icon buttons and chips keep their own look: no outline, normal case.
 - Disabled: 50% opacity, no hover fill.
 - Switches keep their current look (green when on).
 
