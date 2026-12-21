@@ -48,6 +48,11 @@ over. Do not run two containers on one folder.
 """
 
 CHANGES = """\
+### Fork 10.2.2-aon.3 (2026-12-21)
+- New look: the pages follow Unraid's own web interface. Unraid is a new color theme and the default; the older themes stay.
+- :latest and the plain version tag are the Ubuntu 26.04 build on purpose. The Ubuntu 24.04 build is :ubuntu24 and
+  :<version>-ubuntu24; its first start fails on Docker 29.4.2 and later.
+
 ### Fork 10.2.2-aon.2 (2026-12-04)
 - Base image updated to jlesage/baseimage-gui v4.15.2 (Ubuntu 24.04 and 26.04).
 - Brings in the latest changes from the upstream project.
