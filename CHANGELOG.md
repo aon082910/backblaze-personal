@@ -6,8 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [10.2.2-aon.3] - 2026-12-21
+
+### Added
+
+- Unraid color theme, based on Unraid's own web interface. It is the new default. The older themes stay; the old blue
+  default is now "Blue (Classic)".
+- `DESIGN.md`: the design rules for the pages.
+
 ### Changed
 
+- The Status, Tools, API, Settings and Container pages share one look.
 - `:latest`, `:main` and the plain version tag are now the Ubuntu 26.04 build on purpose. They already were by accident in
   every release so far (both builds pushed `:latest` and the 26.04 one finished last). The 24.04 build moves to
   `:ubuntu24` and `:<version>-ubuntu24`; its first boot fails on Docker 29.4.2 and later, which Unraid now ships.
