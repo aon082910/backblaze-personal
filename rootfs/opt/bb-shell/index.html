@@ -4,14 +4,15 @@
 <title>Backblaze 64</title>
 <link rel="icon" href="/favicon.ico">
 <style>
-  /* Plain and thin. The desktop and the monitor each have their own look, and
-     the monitor has thirteen themes. A styled shell would clash with whichever
-     one is picked. */
-  :root{ --bar:#0e2148; --bar-fg:#d7e6ff; --accent:#39c5ff; --edge:#1c3a63; }
+  /* Unraid's header bar (DESIGN.md): near-black, capital letter-spaced tab
+     names, a short bar under the current one and orange on hover. It does not
+     follow the Monitor's themes, as Unraid's header does not follow the page.
+     Near-black and grey sit next to any of the fourteen palettes. */
+  :root{ --bar:#1d1b1b; --bar-fg:#f2f2f2; --accent:#ff8c2f; --edge:#303030; }
   *{box-sizing:border-box;}
-  html,body{height:100%;margin:0;background:#0a1830;}
+  html,body{height:100%;margin:0;background:#1d1b1b;}
   body{display:flex;flex-direction:column;
-       font-family:"Cascadia Mono","Consolas","Menlo",monospace;font-size:13px;}
+       font-family:"Clear Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;}
   /* The tab row scrolls sideways when it does not fit. A
      finger swipes it natively; a mouse drags it (below); and the fades at either
      edge, with a chevron, say that there is more. Without them a phone showed
@@ -23,25 +24,29 @@
   #tabs::-webkit-scrollbar{display:none;}
   #tabs.dragging{cursor:grabbing;user-select:none;}
   #tabs button{appearance:none;background:transparent;border:0;flex:0 0 auto;white-space:nowrap;
-        border-bottom:2px solid transparent;color:var(--bar-fg);font:inherit;
-        font-weight:bold;padding:7px 18px;cursor:pointer;opacity:.6;
-        transition:opacity .15s,border-color .15s;}
+        position:relative;color:var(--bar-fg);font:inherit;font-size:12px;
+        font-weight:bold;text-transform:uppercase;letter-spacing:1.8px;
+        padding:12px 16px;cursor:pointer;opacity:.7;
+        transition:opacity .15s,color .15s;}
+  #tabs button::after{content:'';position:absolute;left:50%;bottom:6px;width:32px;height:2px;
+        border-radius:4px;transform:translateX(-50%);background:transparent;transition:background .15s;}
   #tabwrap::before,#tabwrap::after{content:'';position:absolute;top:0;bottom:1px;width:34px;
         pointer-events:none;opacity:0;transition:opacity .15s;display:flex;align-items:center;
         color:var(--accent);font-size:20px;line-height:1;}
   #tabwrap::before{left:0;content:'\2039';justify-content:flex-start;padding-left:4px;
-        background:linear-gradient(to right,var(--bar) 45%,rgba(14,33,72,0));}
+        background:linear-gradient(to right,var(--bar) 45%,rgba(29,27,27,0));}
   #tabwrap::after{right:0;content:'\203A';justify-content:flex-end;padding-right:4px;
-        background:linear-gradient(to left,var(--bar) 45%,rgba(14,33,72,0));}
+        background:linear-gradient(to left,var(--bar) 45%,rgba(29,27,27,0));}
   #tabwrap.more-left::before,#tabwrap.more-right::after{opacity:1;}
-  #tabs button:hover{opacity:.9;}
-  #tabs button[aria-selected="true"]{opacity:1;color:var(--accent);
-        border-bottom-color:var(--accent);}
-  #brand{margin-left:auto;display:flex;align-items:center;padding:0 12px;
-        opacity:.45;font-weight:bold;letter-spacing:.02em;}
-  .pane{flex:1 1 auto;border:0;width:100%;display:block;background:#0a1830;}
+  #tabs button:hover,#tabs button:focus-visible{opacity:1;color:var(--accent);outline:none;}
+  #tabs button:hover::after,#tabs button:focus-visible::after{background:var(--accent);}
+  #tabs button[aria-selected="true"]{opacity:1;}
+  #tabs button[aria-selected="true"]::after{background:var(--bar-fg);}
+  #brand{margin-left:auto;display:flex;align-items:center;padding:0 14px;
+        opacity:.55;font-weight:bold;letter-spacing:1.2px;white-space:nowrap;}
+  .pane{flex:1 1 auto;border:0;width:100%;display:block;background:#1d1b1b;}
   .pane[hidden]{display:none;}
-  #fallback{padding:14px;color:#ff5a5a;}
+  #fallback{padding:14px;color:#ff5a4f;}
   /* Shown over the desktop pane when noVNC reports it has lost the connection,
      which after a container restart is otherwise a blank pane with nothing to
      click. One line and one button. */
@@ -49,13 +54,14 @@
     background:#3a1a1a;color:#ffd7d7;border-bottom:1px solid #6b2b2b;font-size:13px;}
   #desk-notice[hidden]{display:none;}
   #desk-notice button{appearance:none;border:1px solid #ffb3b3;background:transparent;color:#ffd7d7;
-    padding:4px 10px;border-radius:4px;font:inherit;cursor:pointer;}
+    padding:4px 10px;border-radius:4px;font:inherit;font-size:12px;font-weight:bold;
+    text-transform:uppercase;letter-spacing:1.4px;cursor:pointer;}
   /* On a phone the tabs should own the width and be comfortably tappable.
      44px is the usual floor for a finger target. The default padding gives
      about 30. */
   @media (max-width:560px){
     #brand{display:none;}
-    #tabs button{padding:12px 14px;min-height:44px;}
+    #tabs button{padding:14px 13px;min-height:44px;}
   }
 </style>
 </head>
